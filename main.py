@@ -35,7 +35,13 @@ def formatar_livro(row, i=None):
     autor = row["author"] or "(autor desconhecido)"
     nota = row["my_rating"] if row["my_rating"] is not None else "—"
     paginas = row["number_of_pages"] if row["number_of_pages"] else "—"
-    data = str(row["date_read"])[:10] if row["date_read"] else "—"
+    data = "—" 
+    if row["date_read"]: # Mostra a data em formato MM-AAAA
+        try:
+            d = datetime.date.fromisoformat(str(row["date_read"])[:10])
+            data = d.strftime("%m-%Y")
+        except ValueError:
+            data = str(row["date_read"])[:10]
 
     linha = f"{prefix}{titulo}"
     detalhes = f"       Autor: {autor} | Nota: {nota}/10 | Páginas: {paginas} | Lido em: {data}\n"
@@ -68,10 +74,10 @@ def cmd_lidos(ano=None):
         return
 
     print(cabecalho)
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
     for i, row in enumerate(rows, start=1):
         print(formatar_livro(row, i))
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
     total_paginas = sum(row["number_of_pages"] or 0 for row in rows)
     print(f"\n  Total: {len(rows)} livros ou {total_paginas} páginas\n")
 
@@ -86,7 +92,7 @@ def cmd_top10():
     conn.close()
 
     print("\n⭐  Livros com nota 10:\n")
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
 
     if not rows:
         print("  Nenhum livro com nota 10 encontrado.\n")
@@ -95,7 +101,7 @@ def cmd_top10():
     for i, row in enumerate(rows, start=1):
         print(formatar_livro(row, i))
 
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
     total_paginas = sum(row["number_of_pages"] or 0 for row in rows)
     print(f"\n  Total: {len(rows)} livros ou {total_paginas} páginas\n")
 
@@ -120,7 +126,7 @@ def cmd_search(termo):
     conn.close()
 
     print(f"\n🔍  Resultados para '{termo}':\n")
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
 
     if not rows:
         print("  Nenhum livro encontrado.\n")
@@ -129,7 +135,7 @@ def cmd_search(termo):
     for i, row in enumerate(rows, start=1):
         print(formatar_livro(row, i))
 
-    print("  " + "─" * 60)
+    print("  " + "─" * 80)
     total_paginas = sum(row["number_of_pages"] or 0 for row in rows)
     print(f"\n  Total: {len(rows)} resultado(s) ou {total_paginas} páginas\n")
 
@@ -176,7 +182,8 @@ def cmd_novo():
     conn.commit()
     conn.close()
 
-    print(f"\n  ✅  Livro '{titulo}' adicionado com sucesso! (data: {data_hoje})\n")
+    data_msg = datetime.date.today().strftime("%m-%Y")
+    print(f"\n  ✅  Livro '{titulo}' adicionado com sucesso! \n")
 
 
 def processar_comando(entrada):
@@ -198,7 +205,7 @@ def processar_comando(entrada):
     elif cmd in ("ajuda", "help"):
         print(AJUDA)
     elif cmd == "sair":
-        print("\n  Até logo! \n")
+        print("\n Agora vá ler um livro! Até mais! 👍 \n")
         sys.exit(0)
     else:
         print(f"\n  ❌  Comando desconhecido: '{cmd}'. Digite /ajuda para ver os comandos.\n")
@@ -214,7 +221,7 @@ def main():
                 continue
             processar_comando(entrada)
         except (KeyboardInterrupt, EOFError):
-            print("\n\n  Até logo! \n")
+            print("\n\n Até logo! \n")
             sys.exit(0)
 
 
