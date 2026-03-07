@@ -7,7 +7,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "database", "leituras.db")
 
 AJUDA = """
 ══════════════════════════════════════════════════════════
-LIVROS LIDOS
+📖 LIVROS LIDOS
 ══════════════════════════════════════════════════════════
 
 Comandos disponíveis:
